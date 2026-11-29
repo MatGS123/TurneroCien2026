@@ -402,7 +402,7 @@ return [
 ],
 ],
 [
-    'text'  => 'Estudios Médicos',
+    'text'  => 'Documentos',
 'route' => 'estudios.index',
 'icon' => 'fas fa-fw fa-file-medical',
 'can' => 'studies.view',
