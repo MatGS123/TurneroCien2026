@@ -60,8 +60,8 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        $isEmployee = in_array('empleado', (array) $request->input('roles', []), true);
 
-        //dd($request->all());
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'nullable|string|email|unique:users,email',
@@ -71,42 +71,39 @@ class UserController extends Controller
             'roles.*' => ['required', Rule::in(auth()->user()->hasRole('superadmin')
                 ? ['superadmin', 'secretarias', 'empleado']
                 : ['secretarias', 'empleado'])],
-            'service' => 'nullable',
-            'slot_duration' => 'nullable',
-            'break_duration' => 'nullable',
+            'service' => [Rule::requiredIf($isEmployee), 'nullable', 'array', 'min:1'],
+            'service.*' => ['integer', 'exists:services,id'],
+            'slot_duration' => [Rule::requiredIf($isEmployee), 'nullable', 'integer', 'min:1'],
+            'break_duration' => 'nullable|integer|min:0',
             'break' => 'nullable',
-            'days' => 'nullable',
+            'days' => [Rule::requiredIf($isEmployee), 'nullable', 'array'],
             'is_employee' => 'nullable',
         ]);
 
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'] ?: null,
-            'phone' => $data['phone'] ?? "", // Optional field
-            'email_verified_at' => now(),
-            'password' => \Hash::make($data['password']),
-        ]);
-
-        // Assign the role to the user
         $selectedRole = $data['roles'][0];
-        $user->assignRole($selectedRole);
 
-
-        // transform time slots into from and to combination
-        if($selectedRole === 'empleado')
-        {
-            $transformedData = $this->transformOpeningHours($data['days']); // Use $this->transformOpeningHours
-            $data['days'] = $transformedData;
-
-            $employee = Employee::create([
-                'user_id'           => $user['id'],
-                'days'              => $data['days'],
-                'slot_duration'     => $data['slot_duration'],
-                'break_duration'    => $data['break_duration'],
+        DB::transaction(function () use ($data, $selectedRole) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'] ?: null,
+                'phone' => $data['phone'],
+                'email_verified_at' => now(),
+                'password' => \Hash::make($data['password']),
             ]);
 
-            $employee->services()->attach($data['service']);
-        }
+            $user->assignRole($selectedRole);
+
+            if ($selectedRole === 'empleado') {
+                $employee = Employee::create([
+                    'user_id' => $user->id,
+                    'days' => $this->transformOpeningHours($data['days']),
+                    'slot_duration' => $data['slot_duration'],
+                    'break_duration' => $data['break_duration'] ?? 0,
+                ]);
+
+                $employee->services()->sync($data['service']);
+            }
+        });
 
         return redirect()->back()->withSuccess('¡El usuario se creó correctamente!');
     }

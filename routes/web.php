@@ -153,6 +153,7 @@ Route::get('/employees/{employee}/availability/{date?}', [FrontendController::cl
 ->name('employee.availability');
 
 //create appointment
+Route::get('/bookings', fn () => redirect()->route('home'))->name('bookings.form');
 Route::post('/bookings', [AppointmentController::class, 'store'])->name('bookings.store');
 Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments')->middleware(['auth', 'role:superadmin|secretarias|empleado']);
 

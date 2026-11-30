@@ -287,7 +287,7 @@ aria-label="Close"></button>
 <h4 class="mt-3">Gracias</h4>
 <p>Tu cita ha sido agendada</p>
 <div class="alert alert-info mt-3">
-<p class="mb-0">Se ha enviado un correo para confirmar</p>
+<p class="mb-0">Guardá este número de referencia para consultar tu turno.</p>
 </div>
 <div class="booking-details mt-4 text-start">
 <h5>Detalles:</h5>
@@ -546,7 +546,7 @@ $(document).ready(function() {
 
         // Update next button text
         if (bookingState.currentStep === 5) {
-            $("#next-step").html('Confirm Booking <i class="bi bi-check-circle"></i>');
+            $("#next-step").html('Confirmar turno <i class="bi bi-check-circle"></i>');
         } else {
             $("#next-step").html('Next <i class="bi bi-arrow-right"></i>');
         }
@@ -973,7 +973,7 @@ $(document).ready(function() {
         // Show loading state
         const nextBtn = $("#next-step");
         nextBtn.prop('disabled', true).html(
-            '<span class="spinner-border spinner-border-sm" role="status"></span> Processing...'
+            '<span class="spinner-border spinner-border-sm" role="status"></span> Procesando...'
         );
 
         // Submit via AJAX
@@ -984,7 +984,7 @@ $(document).ready(function() {
                success: function(response) {
                    // Update modal with booking details
                    const formattedDate = new Date(bookingState.selectedDate).toLocaleDateString(
-                       'en-US', {
+                               'es-AR', {
                            weekday: 'long',
                            year: 'numeric',
                            month: 'long',
@@ -994,11 +994,11 @@ $(document).ready(function() {
                    const bookingDetails = `
                    <div class="mb-2"><strong>Paciente:</strong> ${$("#customer-name").val()}</div>
                    <div class="mb-2"><strong>Obra social:</strong> ${$("#customer-obra-social").val() || 'N/A'}</div>
-                   <div class="mb-2"><strong>Service:</strong> ${bookingState.selectedService.title}</div>
+                   <div class="mb-2"><strong>Servicio:</strong> ${bookingState.selectedService.title}</div>
                    <div class="mb-2"><strong>Profesional:</strong> ${bookingState.selectedEmployee.user.name}</div>
-                   <div class="mb-2"><strong>Fecha y hora:</strong> ${formattedDate} at ${bookingState.selectedTime.display || bookingState.selectedTime}</div>
+                   <div class="mb-2"><strong>Fecha y hora:</strong> ${formattedDate} a las ${bookingState.selectedTime.display || bookingState.selectedTime}</div>
                    <div class="mb-2"><strong>Importe:</strong> ${bookingState.selectedService.price}</div>
-                   <div><strong>Reference:</strong> ${response.booking_id || 'BK-' + Math.random().toString(36).substr(2, 8).toUpperCase()}</div>
+                   <div><strong>Referencia:</strong> ${response.booking_id || 'BK-' + Math.random().toString(36).substr(2, 8).toUpperCase()}</div>
                    `;
 
                    $('#modal-booking-details').html(bookingDetails);
@@ -1011,24 +1011,24 @@ $(document).ready(function() {
                    setTimeout(resetBooking, 1000);
                },
                error: function(xhr) {
-                   let errorMessage = 'Booking failed. Please try again.';
+                   let errorMessage = 'No se pudo reservar el turno. Intentá nuevamente.';
 
         if (xhr.responseJSON && xhr.responseJSON.message) {
             errorMessage = xhr.responseJSON.message;
         } else if (xhr.status === 422) {
-            errorMessage = 'Validation error: Please check your information.';
+            errorMessage = 'Revisá los datos ingresados e intentá nuevamente.';
         }
 
         alert(errorMessage);
         nextBtn.prop('disabled', false).html(
-            'Confirm Booking <i class="bi bi-check-circle"></i>');
+            'Confirmar turno <i class="bi bi-check-circle"></i>');
                },
                complete: function() {
                    // Re-enable button if request fails
                    if (nextBtn.prop('disabled')) {
                        setTimeout(() => {
                            nextBtn.prop('disabled', false).html(
-                               'Confirm Booking <i class="bi bi-check-circle"></i>');
+                                    'Confirmar turno <i class="bi bi-check-circle"></i>');
                        }, 2000);
                    }
                }

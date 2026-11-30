@@ -29,7 +29,10 @@
                     </div>
                     <div class="mt-3">
                         <label for="audio">O cargar una copia local</label>
-                        <input id="audio" type="file" class="form-control-file" accept="audio/*,video/webm">
+                        <div class="custom-file">
+                            <input id="audio" type="file" class="custom-file-input" accept="audio/*,video/webm">
+                            <label class="custom-file-label" for="audio">Seleccionar archivo de audio...</label>
+                        </div>
                         <small class="text-muted">Máximo 25 MB. La duración se valida en el servidor.</small>
                     </div>
                     <audio id="preview" class="w-100 mt-3" controls hidden></audio>
@@ -132,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clearInterval(timerId); seconds = 0; $('timer').textContent = '00:00';
         $('record').disabled = !supportsRecording; $('stop').disabled = true;
         selectedFile = null; $('audio').value = '';
+        $('audio').nextElementSibling.textContent = 'Seleccionar archivo de audio...';
         if (localUrl) { URL.revokeObjectURL(localUrl); localUrl = null; }
         $('preview').removeAttribute('src'); $('preview').hidden = true; $('save-again').hidden = true;
     }
@@ -181,6 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('audio').onchange = e => {
         const file = e.target.files[0];
         if (!file) return;
+        e.target.nextElementSibling.textContent = file.name;
         if (file.size > maxBytes) { setProgress('El archivo supera los 25 MB.'); $('audio').value = ''; return; }
         showPreview(file);
     };

@@ -242,7 +242,7 @@
 
                 // Update next button text
                 if (bookingState.currentStep === 5) {
-                    $("#next-step").html('Confirm Booking <i class="bi bi-check-circle"></i>');
+                    $("#next-step").html('Confirmar turno <i class="bi bi-check-circle"></i>');
                 } else {
                     $("#next-step").html('Next <i class="bi bi-arrow-right"></i>');
                 }
@@ -383,7 +383,7 @@
 
                             // Update service name display
                             $(".selected-service-name").html(
-                                `Selected Service: ${service.title} (${bookingState.selectedService.price})`);
+                                `Servicio seleccionado: ${service.title} (${bookingState.selectedService.price})`);
 
                             // Clear employees container
                             $("#employees-container").empty();
@@ -727,7 +727,7 @@
                 // Show loading state
                 const nextBtn = $("#next-step");
                 nextBtn.prop('disabled', true).html(
-                    '<span class="spinner-border spinner-border-sm" role="status"></span> Processing...'
+                    '<span class="spinner-border spinner-border-sm" role="status"></span> Procesando...'
                 );
 
                 // Submit via AJAX
@@ -738,7 +738,7 @@
                     success: function(response) {
                         // Update modal with booking details
                         const formattedDate = new Date(bookingState.selectedDate).toLocaleDateString(
-                            'en-US', {
+                            'es-AR', {
                                 weekday: 'long',
                                 year: 'numeric',
                                 month: 'long',
@@ -746,12 +746,12 @@
                             });
 
                         const bookingDetails = `
-                                <div class="mb-2"><strong>Customer:</strong> ${$("#customer-name").val()}</div>
-                                <div class="mb-2"><strong>Service:</strong> ${bookingState.selectedService.title}</div>
-                                <div class="mb-2"><strong>Staff:</strong> ${bookingState.selectedEmployee.user.name}</div>
-                                <div class="mb-2"><strong>Date & Time:</strong> ${formattedDate} at ${bookingState.selectedTime.display || bookingState.selectedTime}</div>
-                                 <div class="mb-2"><strong>Amount:</strong> ${bookingState.selectedService.price}</div>
-                                <div><strong>Reference:</strong> ${response.booking_id || 'BK-' + Math.random().toString(36).substr(2, 8).toUpperCase()}</div>
+                                <div class="mb-2"><strong>Paciente:</strong> ${$("#customer-name").val()}</div>
+                                <div class="mb-2"><strong>Servicio:</strong> ${bookingState.selectedService.title}</div>
+                                <div class="mb-2"><strong>Profesional:</strong> ${bookingState.selectedEmployee.user.name}</div>
+                                <div class="mb-2"><strong>Fecha y hora:</strong> ${formattedDate} a las ${bookingState.selectedTime.display || bookingState.selectedTime}</div>
+                                 <div class="mb-2"><strong>Importe:</strong> ${bookingState.selectedService.price}</div>
+                                <div><strong>Referencia:</strong> ${response.booking_id || 'BK-' + Math.random().toString(36).substr(2, 8).toUpperCase()}</div>
                             `;
 
                         $('#modal-booking-details').html(bookingDetails);
@@ -764,24 +764,24 @@
                         setTimeout(resetBooking, 1000);
                     },
                     error: function(xhr) {
-                        let errorMessage = 'Booking failed. Please try again.';
+                        let errorMessage = 'No se pudo reservar el turno. Intentá nuevamente.';
 
                         if (xhr.responseJSON && xhr.responseJSON.message) {
                             errorMessage = xhr.responseJSON.message;
                         } else if (xhr.status === 422) {
-                            errorMessage = 'Validation error: Please check your information.';
+                            errorMessage = 'Revisá los datos ingresados e intentá nuevamente.';
                         }
 
                         alert(errorMessage);
                         nextBtn.prop('disabled', false).html(
-                            'Confirm Booking <i class="bi bi-check-circle"></i>');
+                            'Confirmar turno <i class="bi bi-check-circle"></i>');
                     },
                     complete: function() {
                         // Re-enable button if request fails
                         if (nextBtn.prop('disabled')) {
                             setTimeout(() => {
                                 nextBtn.prop('disabled', false).html(
-                                    'Confirm Booking <i class="bi bi-check-circle"></i>');
+                                    'Confirmar turno <i class="bi bi-check-circle"></i>');
                             }, 2000);
                         }
                     }
