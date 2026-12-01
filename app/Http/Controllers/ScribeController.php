@@ -31,10 +31,12 @@ class ScribeController extends Controller
     {
         $user = auth()->user();
         if ($user->hasRole('superadmin')) {
-            $appointments = Appointment::latest('booking_date')->latest('booking_time')->limit(100)->get();
+            $appointments = Appointment::with(['user', 'employee.user', 'service'])
+                ->latest('booking_date')->latest('booking_time')->limit(100)->get();
         } else {
             $employee = $this->employeeOrAbort();
             $appointments = $employee->appointments()
+                ->with(['user', 'employee.user', 'service'])
                 ->latest('booking_date')->latest('booking_time')->limit(100)->get();
         }
 

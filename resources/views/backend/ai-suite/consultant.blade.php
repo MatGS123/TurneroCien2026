@@ -67,6 +67,7 @@
 @stop
 
 @section('css')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 <style>
 .consultant-card { border: 1px solid #e2e6ea; box-shadow: 0 2px 8px rgba(0, 0, 0, .04); }
 .consultant-card .card-header { padding: 1rem 1.15rem; }

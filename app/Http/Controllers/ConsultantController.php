@@ -39,10 +39,10 @@ class ConsultantController extends Controller
             return $appointment->estudios->map(fn (Estudio $study) => [
                 'id' => $study->id,
                 'name' => $study->nombre_estudio,
-                'file_type' => strtolower(pathinfo($study->archivo_pdf, PATHINFO_EXTENSION)),
-                                               'date' => optional($study->created_at)->format('d/m/Y'),
-                                               'appointment_date' => $appointment->booking_date,
-                                               'observations' => $study->observaciones,
+                'file_type' => strtolower($study->archivo_extension ?: pathinfo($study->archivo_original ?: $study->archivo_pdf, PATHINFO_EXTENSION)),
+                'date' => optional($study->created_at)->format('d/m/Y'),
+                'appointment_date' => $appointment->booking_date,
+                'observations' => $study->observaciones,
             ]);
         })->values();
 

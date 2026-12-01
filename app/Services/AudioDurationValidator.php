@@ -10,10 +10,16 @@ class AudioDurationValidator
     /** Margen para que un corte justo en 10:00 en el navegador no sea rechazado por décimas de segundo. */
     private const GRACE_SECONDS = 5;
 
-    public function validate(string $path, int $maxSeconds): float
+    public function validate(string $path, int $maxSeconds): ?float
     {
         if (! $this->available()) {
-            throw new RuntimeException('No se puede validar la duración del audio en el servidor porque ffprobe no está instalado.');
+            if (config('ai.scribe_require_ffprobe', false)) {
+                throw new RuntimeException('No se puede validar la duración del audio en el servidor porque ffprobe no está instalado.');
+            }
+
+            // El archivo ya está limitado por tamaño y MIME en el controlador.
+            // La grabación del navegador también se corta al llegar al límite configurado.
+            return null;
         }
 
         $seconds = $this->duration($path);
@@ -27,14 +33,18 @@ class AudioDurationValidator
 
     public function available(): bool
     {
-        return Process::run(['ffprobe', '-version'])->successful();
+        try {
+            return Process::run([$this->binary(), '-version'])->successful();
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     private function duration(string $path): float
     {
         // 1) Camino normal: duración declarada en el contenedor (archivos subidos, wav, mp3, etc.).
         $result = Process::timeout(60)->run([
-            'ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+            $this->binary(), '-v', 'error', '-show_entries', 'format=duration',
             '-of', 'default=noprint_wrappers=1:nokey=1', $path,
         ]);
 
@@ -45,7 +55,7 @@ class AudioDurationValidator
         // 2) Las grabaciones de MediaRecorder (webm) NO traen la duración en el encabezado:
         //    ffprobe devuelve "N/A". En ese caso se toma el timestamp del último paquete de audio.
         $result = Process::timeout(60)->run([
-            'ffprobe', '-v', 'error', '-select_streams', 'a:0',
+            $this->binary(), '-v', 'error', '-select_streams', 'a:0',
             '-show_entries', 'packet=pts_time',
             '-of', 'default=noprint_wrappers=1:nokey=1', $path,
         ]);
@@ -67,5 +77,10 @@ class AudioDurationValidator
         }
 
         return $max;
+    }
+
+    private function binary(): string
+    {
+        return trim((string) config('ai.ffprobe_binary', 'ffprobe')) ?: 'ffprobe';
     }
 }

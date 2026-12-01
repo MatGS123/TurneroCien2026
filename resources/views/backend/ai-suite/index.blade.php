@@ -75,6 +75,7 @@ aria-pressed="false">
 @stop
 
 @section('css')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 <style>
 .ai-suite-page .card { border: 1px solid #e2e6ea; box-shadow: 0 2px 8px rgba(0, 0, 0, .04); }
 .ai-suite-page .card-header { padding: 1rem 1.15rem; }
@@ -132,4 +133,3 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @stop
-s

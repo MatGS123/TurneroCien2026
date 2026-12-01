@@ -31,6 +31,8 @@ return [
     'scribe_reasoning_effort' => env('SCRIBE_REASONING_EFFORT', 'low'),
     'scribe_language' => env('SCRIBE_LANGUAGE', 'es'),
     'scribe_max_duration_seconds' => (int) env('SCRIBE_MAX_DURATION_SECONDS', 600),
+    'ffprobe_binary' => env('FFPROBE_BINARY', 'ffprobe'),
+    'scribe_require_ffprobe' => filter_var(env('SCRIBE_REQUIRE_FFPROBE', false), FILTER_VALIDATE_BOOL),
     'scribe_max_transcription_chars' => (int) env('SCRIBE_MAX_TRANSCRIPTION_CHARS', 12000),
     'scribe_timeout' => (int) env('SCRIBE_TIMEOUT', 180),
     'scribe_audio_disk' => env('SCRIBE_AUDIO_DISK', 'local'),

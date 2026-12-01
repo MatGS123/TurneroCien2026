@@ -18,7 +18,12 @@
                     <select id="appointment_id" class="form-control">
                         <option value="">Elegir turno...</option>
                         @foreach($appointments as $appointment)
-                            <option value="{{ $appointment->id }}">{{ $appointment->booking_date }} {{ $appointment->booking_time }} — Turno #{{ $appointment->id }}</option>
+                            @php
+                                $patientName = $appointment->name ?: data_get($appointment, 'user.name', 'Paciente sin nombre');
+                                $professionalName = data_get($appointment, 'employee.user.name', 'Profesional no asignado');
+                                $serviceName = data_get($appointment, 'service.name', 'Servicio no informado');
+                            @endphp
+                            <option value="{{ $appointment->id }}">{{ $patientName }} · {{ $appointment->booking_date }} · {{ $appointment->booking_time }} · {{ $professionalName }} · {{ $serviceName }} · Turno #{{ $appointment->id }}</option>
                         @endforeach
                     </select>
                     <hr>
@@ -33,7 +38,7 @@
                             <input id="audio" type="file" class="custom-file-input" accept="audio/*,video/webm">
                             <label class="custom-file-label" for="audio">Seleccionar archivo de audio...</label>
                         </div>
-                        <small class="text-muted">Máximo 25 MB. La duración se valida en el servidor.</small>
+                        <small class="text-muted">Máximo 25 MB. La duración se valida en el navegador y, si el servidor lo permite, también con ffprobe.</small>
                     </div>
                     <audio id="preview" class="w-100 mt-3" controls hidden></audio>
                     <div class="mt-3">
@@ -62,6 +67,10 @@
         </div>
     </div>
 </div>
+@stop
+
+@section('css')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 @stop
 
 @section('js')
@@ -151,6 +160,18 @@ document.addEventListener('DOMContentLoaded', () => {
         $('save-again').href = localUrl; $('save-again').download = localName(); $('save-again').hidden = false;
         updateButtons();
     };
+    const browserDuration = file => new Promise(resolve => {
+        const probe = document.createElement('audio');
+        const url = URL.createObjectURL(file);
+        probe.preload = 'metadata';
+        probe.onloadedmetadata = () => {
+            const duration = Number.isFinite(probe.duration) ? probe.duration : null;
+            URL.revokeObjectURL(url);
+            resolve(duration);
+        };
+        probe.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+        probe.src = url;
+    });
     const tick = () => {
         seconds++;
         $('timer').textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
@@ -229,6 +250,10 @@ document.addEventListener('DOMContentLoaded', () => {
     $('transcribe').onclick = async () => {
         if (!selectedFile || !$('appointment_id').value) return;
         if (selectedFile.size > maxBytes) return setProgress('El archivo supera los 25 MB.');
+        const duration = await browserDuration(selectedFile);
+        if (duration !== null && duration > maxSeconds + 5) {
+            return setProgress('El audio debe durar como máximo 10 minutos.');
+        }
         clearNoteView();
         const data = new FormData();
         data.append('appointment_id', $('appointment_id').value);
