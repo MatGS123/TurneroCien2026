@@ -280,6 +280,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             return setTimeout(() => poll(token, attempt + 1, failures + 1), pollEveryMs);
         }
+        if (note.status === 'queued') {
+            setProgress(attempt > 8
+                ? 'El audio sigue en cola. Si este servidor usa colas, verificá que el worker de Laravel esté ejecutándose.'
+                : 'Audio recibido. Esperando el procesamiento de Scribe...');
+            return setTimeout(() => poll(token, attempt + 1, 0), pollEveryMs);
+        }
+        if (note.status === 'transcribing') {
+            setProgress('Scribe está enviando el audio a Groq. Esperá unos segundos...');
+            return setTimeout(() => poll(token, attempt + 1, 0), pollEveryMs);
+        }
         if (note.status === 'transcribed') {
             $('transcription').value = note.transcription || '';
             setProgress('Transcripción lista. Revisala y corregila antes de organizarla.');

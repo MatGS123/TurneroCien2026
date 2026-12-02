@@ -77,9 +77,16 @@ class ScribeController extends Controller
             });
 
             try {
-                TranscribeClinicalNote::dispatch($note->id)
-                    ->onQueue(config('ai.scribe_queue', 'default'))
-                    ->afterCommit();
+                if (config('ai.scribe_process_inline', true)) {
+                    // Hostinger normalmente no mantiene un queue worker residente.
+                    // En modo inline la respuesta espera a que termine Groq y no queda
+                    // un registro eternamente en estado queued/transcribing.
+                    TranscribeClinicalNote::dispatchSync($note->id);
+                } else {
+                    TranscribeClinicalNote::dispatch($note->id)
+                        ->onQueue(config('ai.scribe_queue', 'default'))
+                        ->afterCommit();
+                }
             } catch (Throwable $dispatchException) {
                 $disk->delete($path);
                 $note->delete();

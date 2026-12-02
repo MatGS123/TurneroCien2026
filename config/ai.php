@@ -38,6 +38,7 @@ return [
     'scribe_audio_disk' => env('SCRIBE_AUDIO_DISK', 'local'),
     'scribe_document_disk' => env('SCRIBE_DOCUMENT_DISK', 'local'),
     'scribe_queue' => env('SCRIBE_QUEUE', 'default'),
+    'scribe_process_inline' => filter_var(env('SCRIBE_PROCESS_INLINE', true), FILTER_VALIDATE_BOOL),
     'scribe_temp_audio_hours' => (int) env('SCRIBE_TEMP_AUDIO_HOURS', 24),
 
 /*
