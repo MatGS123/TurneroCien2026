@@ -31,15 +31,21 @@ class DashboardController extends Controller
         // Format the appointments with proper date handling
         $appointments = $query->get()->map(function ($appointment) {
             try {
-                if (!str_contains($appointment->booking_time ?? '', '-')) {
-                    throw new \Exception("Invalid time format");
-                }
-
                 // Parse booking date
                 $bookingDate = Carbon::parse($appointment->booking_date);
 
                 // Parse start and end times
-                [$startTime, $endTime] = array_map('trim', explode('-', $appointment->booking_time));
+                if (str_contains($appointment->booking_time ?? '', '-')) {
+                    [$startTime, $endTime] = array_map('trim', explode('-', $appointment->booking_time, 2));
+                } else {
+                    $startTime = trim($appointment->booking_time ?? '');
+                    $start = Carbon::createFromFormat('h:i A', $startTime) ?: Carbon::createFromFormat('H:i', $startTime);
+                    if (! $start) {
+                        throw new \Exception("Invalid time format");
+                    }
+                    $endTime = $start->copy()->addMinutes((int) ($appointment->employee->slot_duration ?? 30))->format('h:i A');
+                    $startTime = $start->format('h:i A');
+                }
 
                 // Create proper datetime objects
                 $startDateTime = Carbon::createFromFormat('h:i A', $startTime)
@@ -55,8 +61,9 @@ class DashboardController extends Controller
 
                 return [
                     'id' => $appointment->id, // Add appointment ID
-                    'title' => sprintf('%s - %s',
+                    'title' => sprintf('%s%s - %s',
                         $appointment->name,
+                        $appointment->is_overtime ? ' · Sobreturno' : '',
                         $appointment->service->title ?? 'Service'
                     ),
                     'start' => $startDateTime->toIso8601String(),
@@ -67,7 +74,8 @@ class DashboardController extends Controller
                     'amount' => $appointment->amount,
                     'status' => $appointment->status,
                     'staff' => $appointment->employee->user->name ?? 'Unassigned',
-                    'color' => $this->getStatusColor($appointment->status),
+                    'color' => $appointment->is_overtime ? '#8e44ad' : $this->getStatusColor($appointment->status),
+                    'is_overtime' => (bool) $appointment->is_overtime,
                     'service_title' => $appointment->service->title ?? 'Service', // Add service title
                     'name' => $appointment->name, // Add client name
                     'notes' => $appointment->notes, // Add notes

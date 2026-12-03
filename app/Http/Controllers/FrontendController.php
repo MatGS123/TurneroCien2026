@@ -207,9 +207,19 @@ class FrontendController extends Controller
             // Get available time ranges for the requested date
             $availableRanges = $openingHours->forDate($date);
 
+            $workingRanges = collect($availableRanges)->map(function ($range) {
+                return [
+                    'start' => $range->start()->format('H:i'),
+                    'end' => $range->end()->format('H:i'),
+                ];
+            })->values()->all();
+
             // If no availability for this date
             if ($availableRanges->isEmpty()) {
-                return response()->json(['available_slots' => []]);
+                return response()->json([
+                    'available_slots' => [],
+                    'working_ranges' => [],
+                ]);
             }
 
             // Generate time slots - NOW PASSING THE EMPLOYEE ID
@@ -225,6 +235,7 @@ class FrontendController extends Controller
                 'employee_id' => $employee->id,
                 'date' => $date->toDateString(),
                 'available_slots' => $slots,
+                'working_ranges' => $workingRanges,
                 'slot_duration' => $employee->slot_duration,
                 'break_duration' => $employee->break_duration,
             ]);

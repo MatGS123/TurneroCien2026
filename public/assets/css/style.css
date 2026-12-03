@@ -266,3 +266,30 @@ body {
     background-color: var(--accent-color);
     border-color: var(--accent-color);
 }
+
+
+/* Sobreturnos */
+.overtime-toggle {
+    background: #f7f0ff;
+    border: 1px solid #d8b4fe;
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.overtime-toggle .form-check-input:checked {
+    background-color: #8e44ad;
+    border-color: #8e44ad;
+}
+
+.overtime-time-panel {
+    background: #fbf7ff;
+    border: 1px dashed #b886d4;
+    border-radius: 6px;
+    padding: 16px;
+    width: 100%;
+}
+
+.overtime-badge {
+    background-color: #8e44ad;
+    color: #fff;
+}

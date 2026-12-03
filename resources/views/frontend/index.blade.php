@@ -119,6 +119,12 @@ crossorigin="anonymous" referrerpolicy="no-referrer" />
 <h3 class="mb-4">Selección</h3>
 <div class="selected-service-name mb-3 fw-bold"></div>
 
+<div class="form-check form-switch overtime-toggle mb-3">
+<input class="form-check-input" type="checkbox" id="overtime-toggle">
+<label class="form-check-label" for="overtime-toggle"><strong>Sobreturno</strong></label>
+<small class="d-block text-muted">Permite cargar una hora manual dentro del horario de atención, aunque ya exista otro turno.</small>
+</div>
+
 <div class="row">
 <div class="col-md-6">
 <div class="card mb-4">
@@ -335,7 +341,8 @@ $(document).ready(function() {
         selectedCategory: null,
         selectedService: null,
         selectedDate: null,
-        selectedTime: null
+        selectedTime: null,
+        isOvertime: false
     };
 
     // Initialize the booking system
@@ -384,6 +391,9 @@ $(document).ready(function() {
         bookingState.selectedService = null;
         bookingState.selectedDate = null;
         bookingState.selectedTime = null;
+        bookingState.isOvertime = false;
+        $('#overtime-toggle').prop('checked', false);
+        $('#overtime-time-panel').remove();
 
         // Clear previous selections UI
         $(".category-card, .service-card, .calendar-day, .time-slot").removeClass("selected");
@@ -446,6 +456,9 @@ $(document).ready(function() {
         // Reset subsequent selections
         bookingState.selectedDate = null;
         bookingState.selectedTime = null;
+        bookingState.isOvertime = false;
+        $('#overtime-toggle').prop('checked', false);
+        $('#overtime-time-panel').remove();
 
         // Clear previous selections UI
         $(".calendar-day, .time-slot").removeClass("selected");
@@ -474,6 +487,18 @@ $(document).ready(function() {
 
         const time = $(this).data("time");
         bookingState.selectedTime = time;
+    });
+
+    $('#overtime-toggle').on('change', function() {
+        bookingState.isOvertime = $(this).is(':checked');
+        bookingState.selectedTime = null;
+        if (bookingState.selectedDate) {
+            updateTimeSlots(bookingState.selectedDate);
+        } else {
+            $('#time-slots-container').html(`
+                <div class="text-center text-muted w-100 py-4">Seleccione una fecha para ingresar la hora del sobreturno</div>
+            `);
+        }
     });
 
     // Calendar navigation
@@ -833,6 +858,11 @@ $(document).ready(function() {
                success: function(response) {
                    $("#time-slots-container").empty();
 
+                   if (bookingState.isOvertime) {
+                       renderOvertimeTimePanel(response);
+                       return;
+                   }
+
                    if (response.available_slots.length === 0) {
                        $("#time-slots-container").html(`
                        <div class="text-center py-4">
@@ -909,6 +939,50 @@ $(document).ready(function() {
 
 
 
+    function renderOvertimeTimePanel(response) {
+        const ranges = response.working_ranges || [];
+        if (!ranges.length) {
+            $("#time-slots-container").html('<div class="text-center py-4"><div class="alert alert-warning">No hay horario de atención para este día.</div></div>');
+            return;
+        }
+
+        const rangeText = ranges.map(range => `${range.start} a ${range.end}`).join(' · ');
+        $("#time-slots-container").html(`
+            <div id="overtime-time-panel" class="overtime-time-panel">
+                <label for="overtime-time" class="form-label fw-bold">Hora del sobreturno</label>
+                <input type="time" id="overtime-time" class="form-control" step="60" required>
+                <small class="text-muted d-block mt-2">Horario de atención: ${rangeText}. Duración: ${response.slot_duration} minutos.</small>
+                <div id="overtime-time-help" class="small mt-2"></div>
+            </div>
+        `);
+        $('#overtime-time').on('input change', function() {
+            const value = $(this).val();
+            const startMinutes = timeToMinutes(value);
+            const endMinutes = startMinutes + parseInt(response.slot_duration || 0, 10);
+            const validRange = ranges.some(range => startMinutes >= timeToMinutes(range.start) && endMinutes <= timeToMinutes(range.end));
+            const help = $('#overtime-time-help');
+            if (!value || !validRange) {
+                bookingState.selectedTime = null;
+                help.removeClass('text-success').addClass('text-danger').text('La hora debe permitir la duración completa dentro del horario de atención.');
+                return;
+            }
+            const end = minutesToTime(endMinutes);
+            bookingState.selectedTime = { start: value, end: end, display: `${value} - ${end}` };
+            help.removeClass('text-danger').addClass('text-success').text('Hora válida. Se guardará como sobreturno.');
+            updateSummary();
+        });
+    }
+
+    function timeToMinutes(value) {
+        if (!value || !/^\d{2}:\d{2}$/.test(value)) return -1;
+        const [hours, minutes] = value.split(':').map(Number);
+        return hours * 60 + minutes;
+    }
+
+    function minutesToTime(total) {
+        return `${Math.floor(total / 60).toString().padStart(2, '0')}:${(total % 60).toString().padStart(2, '0')}`;
+    }
+
     function updateSummary() {
         $("#summary-employee").text(
             bookingState.selectedEmployee ? bookingState.selectedEmployee.user.name : 'No seleccionado');
@@ -938,7 +1012,7 @@ $(document).ready(function() {
             const formattedDate = `${diaSemana}, ${dia} de ${mes} de ${año}`;
 
             $("#summary-datetime").text(
-                `${formattedDate} a las ${bookingState.selectedTime.display || bookingState.selectedTime}`);
+                `${formattedDate} a las ${bookingState.selectedTime.display || bookingState.selectedTime}${bookingState.isOvertime ? ' · Sobreturno' : ''}`);
         }
     }
 
@@ -961,6 +1035,7 @@ $(document).ready(function() {
                       amount: parseFloat(bookingState.selectedService.price.replace(/[^0-9.]/g, '')),
                       booking_date: bookingState.selectedDate,
                       booking_time: bookingState.selectedTime.start || bookingState.selectedTime,
+                      sobreturno: bookingState.isOvertime ? 1 : 0,
                       status: 'Pending payment',
                       _token: csrfToken // Include CSRF token in payload
         };
@@ -996,7 +1071,7 @@ $(document).ready(function() {
                    <div class="mb-2"><strong>Obra social:</strong> ${$("#customer-obra-social").val() || 'N/A'}</div>
                    <div class="mb-2"><strong>Servicio:</strong> ${bookingState.selectedService.title}</div>
                    <div class="mb-2"><strong>Profesional:</strong> ${bookingState.selectedEmployee.user.name}</div>
-                   <div class="mb-2"><strong>Fecha y hora:</strong> ${formattedDate} a las ${bookingState.selectedTime.display || bookingState.selectedTime}</div>
+                   <div class="mb-2"><strong>Fecha y hora:</strong> ${formattedDate} a las ${bookingState.selectedTime.display || bookingState.selectedTime}${bookingState.isOvertime ? ' · Sobreturno' : ''}</div>
                    <div class="mb-2"><strong>Importe:</strong> ${bookingState.selectedService.price}</div>
                    <div><strong>Referencia:</strong> ${response.booking_id || 'BK-' + Math.random().toString(36).substr(2, 8).toUpperCase()}</div>
                    `;
@@ -1043,13 +1118,16 @@ $(document).ready(function() {
             selectedCategory: null,
             selectedService: null,
             selectedDate: null,
-            selectedTime: null
+            selectedTime: null,
+            isOvertime: false
         };
 
         // Reset UI
         $(".employee-card, .category-card, .service-card, .calendar-day, .time-slot").removeClass(
             "selected");
         $("#customer-info-form")[0].reset();
+        $('#overtime-toggle').prop('checked', false);
+        $('#overtime-time-panel').remove();
 
         // Go to first step
         goToStep(1);

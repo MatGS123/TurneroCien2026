@@ -34,6 +34,7 @@
                         <p><strong>Obra social:</strong> <span id="modalObraSocial">No disponible</span></p>
                         <p><strong>Personal:</strong> <span id="modalStaff">No disponible</span></p>
                         <p><strong>Inicio:</strong> <span id="modalStartTime">No disponible</span></p>
+                        <p id="modalOvertimeRow" style="display:none;"><span class="badge" style="background-color:#8e44ad;color:#fff;">Sobreturno</span></p>
                         <p><strong>Monto:</strong> <span id="modalAmount">No disponible</span></p>
                         <p><strong>Notas:</strong> <span id="modalNotes">No disponible</span></p>
                         <p><strong>Estado actual:</strong> <span id="modalStatusBadge">No disponible</span></p>
@@ -149,7 +150,12 @@
                                                 <td>{{ $appointment->booking_date }}</td>
 
                                                 {{-- Tiempo --}}
-                                                <td>{{ $appointment->booking_time }}</td>
+                                                <td>
+                                                    {{ $appointment->booking_time }}
+                                                    @if ($appointment->is_overtime)
+                                                        <span class="badge" style="background-color:#8e44ad;color:#fff;">Sobreturno</span>
+                                                    @endif
+                                                </td>
 
                                                 {{-- Estado --}}
                                                 <td>
@@ -176,6 +182,7 @@
                                                         data-obra_social="{{ $appointment->obra_social ?? 'N/A' }}"
                                                         data-employee="{{ $appointment->employee?->user?->name ?? 'Sin asignar' }}"
                                                         data-start="{{ $appointment->booking_date . ' ' . $appointment->booking_time }}"
+                                                        data-overtime="{{ $appointment->is_overtime ? '1' : '0' }}"
                                                         data-amount="{{ $appointment->amount }}"
                                                         data-notes="{{ $appointment->notes }}"
                                                         data-status="{{ $appointment->status }}">Ver</button>
@@ -226,6 +233,7 @@
             $('#modalObraSocial').text($(this).data('obra_social') || 'N/A');
             $('#modalStaff').text($(this).data('employee'));
             $('#modalStartTime').text($(this).data('start'));
+            $('#modalOvertimeRow').toggle($(this).data('overtime') == 1);
             $('#modalAmount').text($(this).data('amount'));
             $('#modalNotes').text($(this).data('notes'));
 

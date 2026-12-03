@@ -57,6 +57,7 @@
                         <p><strong>Teléfono:</strong> <span id="modalPhone">No disponible</span></p>
                         <p><strong>Personal:</strong> <span id="modalStaff">No disponible</span></p>
                         <p><strong>Fecha y hora:</strong> <span id="modalStartTime">No disponible</span></p>
+                        <p id="modalOvertimeRow" style="display:none;"><span class="badge" style="background-color:#8e44ad;color:#fff;">Sobreturno</span></p>
                         {{-- <p><strong>End:</strong> <span id="modalEndTime">No disponible</span></p> --}}
                         <p><strong>Cantidad:</strong> <span id="modalAmount">No disponible</span></p>
                         <p><strong>Notas:</strong> <span id="modalNotes">No disponible</span></p>
@@ -212,6 +213,7 @@
     $('#modalNotes').text(calEvent.description || calEvent.notes || 'N/A');
     $('#modalStartTime').text(moment(calEvent.start).format('MMMM D, YYYY h:mm A'));
     $('#modalEndTime').text(calEvent.end ? moment(calEvent.end).format('MMMM D, YYYY h:mm A') : 'N/A');
+    $('#modalOvertimeRow').toggle(!!calEvent.is_overtime);
 
     // Get the status from the calendar event
     var status = calEvent.status || 'Pending payment';
