@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\CategoryController;
@@ -21,7 +22,11 @@ use App\Http\Controllers\ScribeController;
 use Illuminate\Http\Request;
 
 
-Auth::routes();
+Auth::routes([
+    'register' => false,
+    'reset' => false,
+    'verify' => false,
+]);
 
 Route::get('/',[FrontendController::class,'index'])->name('home');
 

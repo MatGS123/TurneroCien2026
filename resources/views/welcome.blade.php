@@ -30,9 +30,6 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" href="/login">Ingresar</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" href="/register">Registrarse</a>
-                            </li>
                         @endguest
                         @auth
                         <li class="nav-item">

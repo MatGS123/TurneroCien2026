@@ -45,11 +45,21 @@ class LoginController extends Controller
 
     protected function attemptLogin(Request $request)
 	{
-		// Your custom login logic
 		$credentials = $this->credentials($request);
+		$login = $credentials['login'];
 
-		// Retrieve user by email
-		$user = User::where('email', $credentials['email'])->first();
+		// Si contiene @ se mantiene el acceso por email. Si no, se usa teléfono.
+		if (str_contains($login, '@')) {
+			$user = User::where('email', $login)->first();
+		} else {
+			$phone = preg_replace('/\s+/', '', $login);
+			if (! preg_match('/^\d{10}$/', $phone)) {
+				return false;
+			}
+
+			// Permite teléfonos guardados con espacios, sin alterar ningún dato.
+			$user = User::whereRaw("REPLACE(phone, ' ', '') = ?", [$phone])->first();
+		}
 
 		// Check if the user exists and the password is correct
 		if (!$user || !Hash::check($credentials['password'], $user->password)) {
@@ -59,14 +69,28 @@ class LoginController extends Controller
 		// Check if the user is active (status == 1)
 		if (!$user->status) {
 			throw ValidationException::withMessages([
-				'email' => [trans('You account access is disabled')],
+				'login' => ['El acceso de esta cuenta está deshabilitado.'],
 			]);
 		}
 
 		// Attempt to log in the user
-		return $this->guard()->attempt(
-			$credentials, $request->filled('remember')
+		return $this->guard()->loginUsingId(
+			$user->getAuthIdentifier(),
+			$request->filled('remember')
 		);
+		}
+
+	protected function username()
+	{
+		return 'login';
+	}
+
+	protected function credentials(Request $request)
+	{
+		return [
+			'login' => trim((string) $request->input('login')),
+			'password' => (string) $request->input('password'),
+		];
 	}
 
     public function logout(Request $request)

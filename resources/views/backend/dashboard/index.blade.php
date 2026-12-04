@@ -195,7 +195,7 @@
                 events: @json($appointments ?? []),
                 eventRender: function(event, element) {
                     element.tooltip({
-                        title: event.description || 'No description',
+                        title: event.description || 'Sin descripción',
                         placement: 'top',
                         trigger: 'hover',
                         container: 'body'

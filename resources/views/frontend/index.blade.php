@@ -36,9 +36,6 @@ crossorigin="anonymous" referrerpolicy="no-referrer" />
 <li class="nav-item">
 <a class="nav-link active" href="{{ route('login') }}">Ingresar</a>
 </li>
-<li class="nav-item">
-<a class="nav-link" href="{{ route('register') }}">Registrarse</a>
-</li>
 @endguest
 
 @auth
@@ -119,9 +116,11 @@ crossorigin="anonymous" referrerpolicy="no-referrer" />
 <h3 class="mb-4">Selección</h3>
 <div class="selected-service-name mb-3 fw-bold"></div>
 
-<div class="form-check form-switch overtime-toggle mb-3">
+<div class="overtime-toggle mb-3">
+<div class="form-check form-switch overtime-switch mb-1">
 <input class="form-check-input" type="checkbox" id="overtime-toggle">
-<label class="form-check-label" for="overtime-toggle"><strong>Sobreturno</strong></label>
+</div>
+<label class="overtime-label d-block mb-1" for="overtime-toggle"><strong>Sobreturno</strong></label>
 <small class="d-block text-muted">Permite cargar una hora manual dentro del horario de atención, aunque ya exista otro turno.</small>
 </div>
 
@@ -833,7 +832,7 @@ $(document).ready(function() {
             <div class="text-center w-100 py-4">
             <div class="alert alert-warning">
             <i class="bi bi-exclamation-triangle me-2"></i>
-            No date selected
+            No hay una fecha seleccionada
             </div>
             </div>
             `);
@@ -849,7 +848,7 @@ $(document).ready(function() {
         <div class="spinner-border text-primary" role="status">
         <span class="visually-hidden">Cargando...</span>
         </div>
-        <div class="mt-2">Checking availability...</div>
+        <div class="mt-2">Consultando disponibilidad...</div>
         </div>
         `);
 
