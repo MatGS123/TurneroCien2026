@@ -59,6 +59,7 @@ class ServiceController extends Controller
         $data['featured'] = $request->featured ?? 0;
         $data['status'] = $request->status ?? 0;
         $data['excerpt'] = $request->excerpt ?? '';
+        $data['price'] = $request->filled('price') ? $request->input('price') : null;
 
         if($request->file('image'))
         {
@@ -113,6 +114,7 @@ class ServiceController extends Controller
         $data['featured'] = $request->featured ?? 0;
         $data['status'] = $request->status ?? 0;
         $data['excerpt'] = $request->excerpt ?? '';
+        $data['price'] = $request->filled('price') ? $request->input('price') : null;
 
         if($request->file('image'))
         {
