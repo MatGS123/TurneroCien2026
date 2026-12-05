@@ -46,20 +46,10 @@ class LoginController extends Controller
     protected function attemptLogin(Request $request)
 	{
 		$credentials = $this->credentials($request);
-		$login = $credentials['login'];
+		$username = $credentials['username'];
 
-		// Si contiene @ se mantiene el acceso por email. Si no, se usa teléfono.
-		if (str_contains($login, '@')) {
-			$user = User::where('email', $login)->first();
-		} else {
-			$phone = preg_replace('/\s+/', '', $login);
-			if (! preg_match('/^\d{10}$/', $phone)) {
-				return false;
-			}
-
-			// Permite teléfonos guardados con espacios, sin alterar ningún dato.
-			$user = User::whereRaw("REPLACE(phone, ' ', '') = ?", [$phone])->first();
-		}
+		// El proyecto no tiene una columna username: se usa users.name como usuario.
+		$user = User::where('name', $username)->first();
 
 		// Check if the user exists and the password is correct
 		if (!$user || !Hash::check($credentials['password'], $user->password)) {
@@ -69,7 +59,7 @@ class LoginController extends Controller
 		// Check if the user is active (status == 1)
 		if (!$user->status) {
 			throw ValidationException::withMessages([
-				'login' => ['El acceso de esta cuenta está deshabilitado.'],
+				'username' => ['El acceso de esta cuenta está deshabilitado.'],
 			]);
 		}
 
@@ -82,13 +72,13 @@ class LoginController extends Controller
 
 	protected function username()
 	{
-		return 'login';
+		return 'username';
 	}
 
 	protected function credentials(Request $request)
 	{
 		return [
-			'login' => trim((string) $request->input('login')),
+			'username' => trim((string) $request->input('username')),
 			'password' => (string) $request->input('password'),
 		];
 	}
