@@ -54,7 +54,7 @@ class EmployeeController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'sometimes|string|max:255|email:rfc,dns',
+            'email' => 'nullable|string|max:255|email:rfc,dns',
             'bio' =>  'nullable|string',
             'social' =>  'nullable|string',
         ]);

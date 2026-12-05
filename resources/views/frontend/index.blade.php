@@ -867,7 +867,7 @@ $(document).ready(function() {
                        <div class="text-center py-4">
                        <div class="alert alert-warning">
                        <i class="bi bi-clock-history me-2"></i>
-                       No hay fechas disponibles
+                       Sin horarios disponibles
                        </div>
                        <button class="btn btn-sm btn-outline-primary mt-2" onclick="updateCalendar()">
                        <i class="bi bi-arrow-left me-1"></i> Regresar al calendario
@@ -941,7 +941,7 @@ $(document).ready(function() {
     function renderOvertimeTimePanel(response) {
         const ranges = response.working_ranges || [];
         if (!ranges.length) {
-            $("#time-slots-container").html('<div class="text-center py-4"><div class="alert alert-warning">No hay horario de atención para este día.</div></div>');
+            $("#time-slots-container").html('<div class="text-center py-4"><div class="alert alert-warning">Sin horarios disponibles</div></div>');
             return;
         }
 

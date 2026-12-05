@@ -65,28 +65,29 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'nullable|string|email|unique:users,email',
-            'phone' => 'required|string|unique:users,phone',
+            'phone' => 'nullable|string|unique:users,phone',
             'password' => 'required|string|min:8|confirmed',
-            'roles' => ['required', 'array', 'size:1'],
-            'roles.*' => ['required', Rule::in(auth()->user()->hasRole('superadmin')
+            'roles' => ['nullable', 'array', 'size:1'],
+            'roles.*' => ['nullable', Rule::in(auth()->user()->hasRole('superadmin')
                 ? ['superadmin', 'secretarias', 'empleado']
                 : ['secretarias', 'empleado'])],
-            'service' => [Rule::requiredIf($isEmployee), 'nullable', 'array', 'min:1'],
-            'service.*' => ['integer', 'exists:services,id'],
-            'slot_duration' => [Rule::requiredIf($isEmployee), 'nullable', 'integer', 'min:1'],
+            'service' => ['nullable', 'array'],
+            'service.*' => ['nullable', 'integer', 'exists:services,id'],
+            'slot_duration' => ['nullable', 'integer', 'min:1'],
             'break_duration' => 'nullable|integer|min:0',
             'break' => 'nullable',
-            'days' => [Rule::requiredIf($isEmployee), 'nullable', 'array'],
+            'days' => ['nullable', 'array'],
             'is_employee' => 'nullable',
         ]);
 
-        $selectedRole = $data['roles'][0];
+        // Si no se envía un rol, conservar un valor seguro para no romper el alta.
+        $selectedRole = $data['roles'][0] ?? 'secretarias';
 
         DB::transaction(function () use ($data, $selectedRole) {
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'] ?: null,
-                'phone' => $data['phone'],
+                'phone' => $data['phone'] ?? null,
                 'email_verified_at' => now(),
                 'password' => \Hash::make($data['password']),
             ]);
@@ -96,12 +97,12 @@ class UserController extends Controller
             if ($selectedRole === 'empleado') {
                 $employee = Employee::create([
                     'user_id' => $user->id,
-                    'days' => $this->transformOpeningHours($data['days']),
-                    'slot_duration' => $data['slot_duration'],
+                    'days' => $this->transformOpeningHours($data['days'] ?? []),
+                    'slot_duration' => $data['slot_duration'] ?? null,
                     'break_duration' => $data['break_duration'] ?? 0,
                 ]);
 
-                $employee->services()->sync($data['service']);
+                $employee->services()->sync($data['service'] ?? []);
             }
         });
 
@@ -171,28 +172,20 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'nullable|email|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|unique:users,phone,' . $user->id,
             'social.*' => 'sometimes',
-            'password' => 'nullable|string|min:8|confirmed',
-            'roles' => ['required', 'array', 'size:1'],
-            'roles.*' => ['required', Rule::in(auth()->user()->hasRole('superadmin')
+            'password' => 'required|string|min:8|confirmed',
+            'roles' => ['nullable', 'array', 'size:1'],
+            'roles.*' => ['nullable', Rule::in(auth()->user()->hasRole('superadmin')
                 ? ['superadmin', 'secretarias', 'empleado']
                 : ['secretarias', 'empleado'])],
-            'service' => 'nullable',
-            'slot_duration' => function ($attribute, $value, $fail) use ($request) {
-                // Check if 'is_employee' is true and 'slot_duration' is missing
-                if (in_array('empleado', (array) $request->input('roles', []), true) && !$value) {
-                    $fail('El campo ' . $attribute . ' es obligatorio cuando el usuario es un profesional.');
-                }
-                // If it's present, it should be numeric
-                if ($value && !is_numeric($value)) {
-                    $fail('El campo ' . $attribute . ' debe ser numérico.');
-                }
-            },
-            'break_duration' => 'nullable',
-            'days' => 'nullable',
+            'service' => 'nullable|array',
+            'slot_duration' => 'nullable|integer|min:1',
+            'break_duration' => 'nullable|integer|min:0',
+            'days' => 'nullable|array',
             'status' => 'nullable|numeric',
             'is_employee' => 'nullable',
-            'holidays.date.*' => 'sometimes|required',
+            'holidays.date.*' => 'nullable|date',
             'holidays.from_time' => 'nullable',
             'holidays.to_time' => 'nullable',
             'holidays.recurring' => 'nullable',
@@ -214,7 +207,8 @@ class UserController extends Controller
 
 
         // Always keep 'admin' role for super admin (user ID 1)
-        $roles = $data['roles'];
+        $roles = $data['roles'] ?? $user->getRoleNames()->values()->all();
+        $roles = $roles ?: ['secretarias'];
         $selectedRole = $roles[0];
 
         if ($user->id === 1 && $selectedRole !== 'superadmin') {
@@ -237,8 +231,8 @@ class UserController extends Controller
         $user->update([
             'name' => $request->name,
             'email' => $request->input('email') ?: null,
-            'phone' => $request->phone ?? $user->phone,
-            'password' => $request->password ? \Hash::make($request->password) : $user->password,
+            'phone' => $request->input('phone') ?: null,
+            'password' => \Hash::make($request->password),
             'status' => $status,
         ]);
 

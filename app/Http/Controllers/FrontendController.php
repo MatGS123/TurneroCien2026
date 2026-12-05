@@ -164,9 +164,30 @@ class FrontendController extends Controller
         // Use current date if not provided
         $date = $date ? Carbon::parse($date) : now();
 
-        // Validate slot duration exists
+        $employeeDays = is_array($employee->days) ? $employee->days : [];
+
+        // Un profesional puede existir todavía sin horarios configurados.
+        if (empty($employeeDays)) {
+            return response()->json([
+                'employee_id' => $employee->id,
+                'date' => $date->toDateString(),
+                'available_slots' => [],
+                'working_ranges' => [],
+                'slot_duration' => $employee->slot_duration,
+                'break_duration' => $employee->break_duration,
+                'message' => 'Sin horarios disponibles',
+            ]);
+        }
+
+        // Sin duración no se pueden generar botones, pero tampoco debe romperse el turnero.
         if (!$employee->slot_duration) {
-            return response()->json(['error' => 'Slot duration not set for this employee'], 400);
+            return response()->json([
+                'employee_id' => $employee->id,
+                'date' => $date->toDateString(),
+                'available_slots' => [],
+                'working_ranges' => [],
+                'message' => 'Sin horarios disponibles',
+            ]);
         }
 
         try {
@@ -200,7 +221,7 @@ class FrontendController extends Controller
 
             // using spatie opening hours package to process data and expections
             $openingHours = OpeningHours::create(array_merge(
-                $employee->days,
+                $employeeDays,
                 ['exceptions' => $holidaysExceptions]
             ));
 
