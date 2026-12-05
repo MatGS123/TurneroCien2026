@@ -8,7 +8,7 @@
 
         <div class="input-group mb-3">
             <input type="text" name="username" class="form-control @error('username') is-invalid @enderror"
-                value="{{ old('username') }}" placeholder="Usuario" autocomplete="username" required autofocus>
+                value="{{ old('username') }}" placeholder="Usuario o email" autocomplete="username" required autofocus>
             <div class="input-group-append">
                 <div class="input-group-text"><span class="fas fa-user"></span></div>
             </div>

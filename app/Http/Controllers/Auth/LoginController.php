@@ -48,8 +48,10 @@ class LoginController extends Controller
 		$credentials = $this->credentials($request);
 		$username = $credentials['username'];
 
-		// El proyecto no tiene una columna username: se usa users.name como usuario.
-		$user = User::where('name', $username)->first();
+		// Compatibilidad: si contiene @ se busca por email; de lo contrario, por users.name.
+		$user = str_contains($username, '@')
+			? User::where('email', $username)->first()
+			: User::where('name', $username)->first();
 
 		// Check if the user exists and the password is correct
 		if (!$user || !Hash::check($credentials['password'], $user->password)) {
