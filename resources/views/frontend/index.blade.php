@@ -680,16 +680,17 @@ $(document).ready(function() {
 
                        // Add services with animation delay
                        services.forEach((service, index) => {
-                           // Determine the price display
+                           // Determine the price display without showing null for services without price.
                            let priceDisplay;
-                           if (service.sale_price) {
+                           const hasPrice = service.price !== null && service.price !== undefined && service.price !== '';
+                           if (service.sale_price && hasPrice) {
                                // If sale price exists, show both with strike-through on original price
                                priceDisplay =
                                `<span class="text-decoration-line-through text-muted">${service.price}</span> <span class=" fw-bold">${service.sale_price}</span>`;
                            } else {
                                // If no sale price, just show regular price normally
                                priceDisplay =
-                               `<span class="fw-bold">${service.price}</span>`;
+                               `<span class="fw-bold">${hasPrice ? service.price : ''}</span>`;
                            }
 
                            const serviceCard = `
@@ -807,7 +808,10 @@ $(document).ready(function() {
     function updateCalendar() {
         // Update service name display (professional and category were already chosen in steps 1-2)
         const service = bookingState.selectedService;
-        $(".selected-service-name").text(`Servicio: ${service.title} (${service.price})`);
+        const servicePrice = service.price === null || service.price === undefined || String(service.price).toLowerCase() === 'null'
+            ? ''
+            : String(service.price).trim();
+        $(".selected-service-name").text(`Servicio: ${service.title}${servicePrice ? ` (${servicePrice})` : ''}`);
 
         // Clear previous selections
         bookingState.selectedDate = null;
@@ -990,10 +994,15 @@ $(document).ready(function() {
             bookingState.selectedCategory ? bookingState.selectedCategory.title : 'No seleccionado');
 
         if (bookingState.selectedService) {
+            const summaryPrice = bookingState.selectedService.price === null
+                || bookingState.selectedService.price === undefined
+                || String(bookingState.selectedService.price).toLowerCase() === 'null'
+                ? ''
+                : String(bookingState.selectedService.price).trim();
             $("#summary-service").text(
-                `${bookingState.selectedService.title} (${bookingState.selectedService.price})`);
+                `${bookingState.selectedService.title}${summaryPrice ? ` (${summaryPrice})` : ''}`);
             $("#summary-duration").text(`${bookingState.selectedEmployee.slot_duration} minutos`);
-            $("#summary-price").text(bookingState.selectedService.price);
+            $("#summary-price").text(summaryPrice);
         }
 
         if (bookingState.selectedDate && bookingState.selectedTime) {
@@ -1031,7 +1040,7 @@ $(document).ready(function() {
                       phone: $('#customer-phone').val(),
                       obra_social: $('#customer-obra-social').val(),
                       notes: $('#customer-notes').val(),
-                      amount: parseFloat(bookingState.selectedService.price.replace(/[^0-9.]/g, '')),
+                      amount: getSelectedServiceAmount(),
                       booking_date: bookingState.selectedDate,
                       booking_time: bookingState.selectedTime.start || bookingState.selectedTime,
                       sobreturno: bookingState.isOvertime ? 1 : 0,
@@ -1107,6 +1116,16 @@ $(document).ready(function() {
                    }
                }
         });
+    }
+
+    function getSelectedServiceAmount() {
+        const price = bookingState.selectedService?.price;
+        if (price === null || price === undefined || String(price).trim() === '' || String(price).trim().toLowerCase() === 'sin precio') {
+            return 0;
+        }
+
+        const amount = parseFloat(String(price).replace(/[^0-9.-]/g, ''));
+        return Number.isFinite(amount) ? amount : 0;
     }
 
     function resetBooking() {
