@@ -10,6 +10,7 @@
 <meta name="keywords" content="{{ $setting->meta_keywords }}">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/css/select2.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.0/css/all.min.css"
 integrity="sha512-10/jx2EXwxxWqCLX/hHth/vu2KY3jCF70dCQB8TSgNjbCVAC/8vai53GfMDrO2Emgwccf2pJqxct9ehpzG+MTw=="
 crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -238,8 +239,8 @@ Seleccione una fecha para ver los horarios
 
 <div class="col-md-6">
 <label for="customer-obra-social" class="form-label">Obra social</label>
-<select class="form-control" id="customer-obra-social">
-<option value="">-- Sin obra social --</option>
+<select class="form-control obra-social-select" id="customer-obra-social">
+<option value="">Sin obra social</option>
 @foreach ($obrasSociales as $obra)
 <option value="{{ $obra->nombre }}">{{ $obra->nombre }}</option>
 @endforeach
@@ -307,9 +308,42 @@ aria-label="Close"></button>
 </div>
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/js/select2.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 $(document).ready(function() {
+
+    function normalizeObraSocialSearch(value) {
+        return String(value || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+    }
+
+    $('#customer-obra-social').select2({
+        width: '100%',
+        minimumResultsForSearch: 0,
+        allowClear: false,
+        language: {
+            noResults: function() {
+                return 'No se encontraron obras sociales';
+            },
+            searching: function() {
+                return 'Buscando...';
+            }
+        },
+        matcher: function(params, data) {
+            const term = normalizeObraSocialSearch(params.term);
+            if (!term) {
+                return data;
+            }
+
+            const optionText = normalizeObraSocialSearch(data.text);
+            return optionText.indexOf(term) !== -1 ? data : null;
+        }
+    });
 
     // Profesionales precargados desde el controlador (paso 1)
     const employees = @json($employees);

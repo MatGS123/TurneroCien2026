@@ -273,7 +273,26 @@ body {
     background: #f7f0ff;
     border: 1px solid #d8b4fe;
     border-radius: 6px;
-    padding: 10px 12px;
+    padding: 14px 18px;
+}
+
+.overtime-switch {
+    min-height: 34px;
+    padding-left: 0;
+}
+
+.overtime-switch .form-check-input {
+    float: none;
+    display: block;
+    width: 3.25rem;
+    height: 1.75rem;
+    margin: 0;
+    cursor: pointer;
+}
+
+.overtime-label {
+    font-size: 1.15rem;
+    cursor: pointer;
 }
 
 .overtime-toggle .form-check-input:checked {
@@ -292,4 +311,21 @@ body {
 .overtime-badge {
     background-color: #8e44ad;
     color: #fff;
+}
+
+
+/* Buscador de obra social en el formulario público */
+.obra-social-select + .select2-container {
+    width: 100% !important;
+}
+
+.obra-social-select + .select2-container .select2-selection--single {
+    height: 38px;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 5px 8px;
+}
+
+.obra-social-select + .select2-container .select2-selection__arrow {
+    height: 36px;
 }
