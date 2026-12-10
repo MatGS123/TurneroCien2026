@@ -1,6 +1,7 @@
 @extends('adminlte::page')
 
 @section('title', 'Panel')
+@section('plugins.Select2', true)
 
 @section('content_header')
     <h1>Turnos</h1>
@@ -26,6 +27,29 @@
 
 
     <div class="container-fluid px-0">
+        <div class="card mb-3 agenda-filter-card">
+            <div class="card-body py-3">
+                <div class="row align-items-center">
+                    <div class="col-md-3 col-lg-2">
+                        <label for="dashboard-employee-filter" class="mb-md-0 font-weight-bold">
+                            <i class="fas fa-user-md mr-1"></i> Médico
+                        </label>
+                    </div>
+                    <div class="col-md-6 col-lg-5">
+                        <select id="dashboard-employee-filter" class="form-control">
+                            <option value="">Todos los médicos</option>
+                            @foreach ($employees as $employee)
+                                <option value="{{ $employee['id'] }}"
+                                    data-color="{{ $employee['color'] }}"
+                                    data-text-color="{{ $employee['text_color'] }}">
+                                    {{ $employee['name'] }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-sm-12">
                 <div id="calendar"></div>
@@ -96,6 +120,49 @@
             padding: 20px;
             border-radius: 5px;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .agenda-filter-card {
+            border: 0;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .agenda-filter-card .select2-container {
+            width: 100% !important;
+        }
+
+        .agenda-filter-card .select2-selection--single {
+            height: 38px;
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+            padding: 5px 8px;
+        }
+
+        .agenda-filter-card .select2-selection__arrow {
+            height: 36px;
+        }
+
+        .agenda-filter-card .select2-selection--single,
+        .agenda-filter-card .select2-selection__rendered,
+        .agenda-filter-card .select2-selection__arrow {
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .agenda-filter-card .select2-results__option .employee-option-color {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 7px;
+            vertical-align: middle;
+        }
+
+        .fc-event .fc-time {
+            display: inline-block;
+            border-radius: 3px;
+            padding: 1px 4px;
+            margin-right: 3px;
+            font-weight: 700;
         }
 
         .fc-toolbar h2 {
@@ -180,20 +247,114 @@
             //     delay: 5000
             // });
 
+            const allAppointments = @json($appointments ?? []);
+            const employeeFilterKey = 'dashboard.selectedEmployee';
+            const employeeIds = @json(collect($employees)->pluck('id')->values());
+            const savedEmployee = localStorage.getItem(employeeFilterKey);
+            const selectedEmployee = savedEmployee && employeeIds.includes(Number(savedEmployee))
+                ? String(savedEmployee)
+                : '';
+
+            function applyEmployeeFilterColor() {
+                const select = $('#dashboard-employee-filter');
+                const selectedOption = select.find('option:selected');
+                const selection = select.next('.select2-container').find('.select2-selection--single');
+                const rendered = selection.find('.select2-selection__rendered');
+                const arrow = selection.find('.select2-selection__arrow');
+                const color = selectedOption.attr('data-color');
+                const textColor = selectedOption.attr('data-text-color') || '#212529';
+
+                if (color) {
+                    selection.css({
+                        'background-color': color,
+                        'border-color': color
+                    });
+                    rendered.css('color', textColor);
+                    arrow.css('border-top-color', textColor);
+                } else {
+                    selection.css({
+                        'background-color': '#ffffff',
+                        'border-color': '#ced4da'
+                    });
+                    rendered.css('color', '#495057');
+                    arrow.css('border-top-color', '#888888');
+                }
+            }
+
+            $('#dashboard-employee-filter').select2({
+                width: '100%',
+                minimumResultsForSearch: 0,
+                templateResult: function(option) {
+                    if (!option.id) {
+                        return option.text;
+                    }
+
+                    const color = $(option.element).attr('data-color');
+                    return $('<span>').append(
+                        $('<span>', {
+                            class: 'employee-option-color',
+                            css: {'background-color': color}
+                        }),
+                        document.createTextNode(option.text.trim())
+                    );
+                },
+                language: {
+                    noResults: function() {
+                        return 'No se encontraron médicos';
+                    },
+                    searching: function() {
+                        return 'Buscando...';
+                    }
+                }
+            }).val(selectedEmployee).trigger('change');
+            applyEmployeeFilterColor();
+
+            function filteredAppointments() {
+                const employeeId = $('#dashboard-employee-filter').val();
+
+                return employeeId
+                    ? allAppointments.filter(function(appointment) {
+                        return String(appointment.employee_id) === String(employeeId);
+                    })
+                    : allAppointments;
+            }
+
+            function refreshCalendarEvents() {
+                $('#calendar').fullCalendar('removeEvents');
+                $('#calendar').fullCalendar('addEventSource', filteredAppointments());
+            }
+
+            $('#dashboard-employee-filter').on('change', function() {
+                const employeeId = $(this).val() || '';
+                localStorage.setItem(employeeFilterKey, employeeId);
+                applyEmployeeFilterColor();
+                refreshCalendarEvents();
+            });
+
             // Initialize calendar
             $('#calendar').fullCalendar({
                 header: {
                     left: 'prev,next today',
                     center: 'title',
-                    right: 'month,agendaDay'
+                    right: 'month,agendaWeek,agendaDay'
                 },
                 defaultView: 'month',
                 editable: false,
                 slotDuration: '00:30:00',
                 minTime: '06:00:00',
                 maxTime: '22:00:00',
-                events: @json($appointments ?? []),
+                events: filteredAppointments(),
                 eventRender: function(event, element) {
+                    // El color del evento sigue representando su estado. El
+                    // color del profesional se aplica únicamente a la hora.
+                    const timeElement = element.find('.fc-time');
+                    if (timeElement.length && event.employee_color) {
+                        timeElement.css({
+                            'background-color': event.employee_color,
+                            'color': event.employee_text_color || '#ffffff'
+                        });
+                    }
+
                     element.tooltip({
                         title: event.description || 'Sin descripción',
                         placement: 'top',
