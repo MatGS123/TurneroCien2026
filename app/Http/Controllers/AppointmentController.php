@@ -45,15 +45,18 @@ class AppointmentController extends Controller
             'phone' => 'required|string|max:20',
             'obra_social' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
-            'amount' => 'required|numeric',
+            'amount' => 'nullable|numeric',
             'booking_date' => 'required|date',
             'booking_time' => 'required|string|max:40',
             'sobreturno' => 'nullable|boolean',
-            'status' => 'required|string',
+            'status' => 'required|in:Completed,No Show,Cancelled',
         ]);
 
         $isOvertime = (bool) ($validated['sobreturno'] ?? false);
         unset($validated['sobreturno']);
+
+        // Los servicios sin precio se reservan sin cargo.
+        $validated['amount'] = $validated['amount'] ?? 0;
 
         if ($isOvertime) {
             $employee = Employee::with('holidays')->findOrFail($validated['employee_id']);
@@ -193,7 +196,7 @@ class AppointmentController extends Controller
     {
         $request->validate([
             'appointment_id' => 'required|exists:appointments,id',
-            'status' => 'required|string',
+            'status' => 'required|in:Completed,No Show,Cancelled',
         ]);
 
         $appointment = Appointment::findOrFail($request->appointment_id);

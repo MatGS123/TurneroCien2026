@@ -42,13 +42,9 @@
                         <div class="form-group">
                             <label><strong>Estado:</strong></label>
                             <select name="status" class="form-control" id="modalStatusSelect">
-                                <option value="Pending payment">Pendiente de pago</option>
-                                <option value="Processing">Procesando</option>
-                                <option value="Confirmed">Confirmado</option>
-                                <option value="Cancelled">Cancelado</option>
-                                <option value="Completed">Completado</option>
-                                <option value="On Hold">En espera</option>
+                                <option value="Completed">Asistió</option>
                                 <option value="No Show">No asistió</option>
+                                <option value="Cancelled">Canceló</option>
                             </select>
                         </div>
                     </div>
@@ -99,25 +95,15 @@
                                     <tbody>
                                         @php
                                             $statusColors = [
-                                                'Pending payment' => '#f39c12',
-                                                'Processing' => '#3498db',
-                                                'Confirmed' => '#2ecc71',
-                                                'Cancelled' => '#ff0000',
-                                                'Completed' => '#008000',
-                                                'On Hold' => '#95a5a6',
-                                                'Rescheduled' => '#f1c40f',
-                                                'No Show' => '#e67e22',
+                                                'Completed' => '#198754',
+                                                'No Show' => '#fd7e14',
+                                                'Cancelled' => '#dc3545',
                                             ];
                                             
                                             $statusTranslations = [
-                                                'Pending payment' => 'Pendiente de pago',
-                                                'Processing' => 'Procesando',
-                                                'Confirmed' => 'Confirmado',
-                                                'Cancelled' => 'Cancelado',
-                                                'Completed' => 'Completado',
-                                                'On Hold' => 'En espera',
-                                                'Rescheduled' => 'Reprogramado',
+                                                'Completed' => 'Asistió',
                                                 'No Show' => 'No asistió',
+                                                'Cancelled' => 'Canceló',
                                             ];
                                         @endphp
                                         @foreach ($appointments as $appointment)
@@ -243,26 +229,16 @@
 
             // Traducciones de estado
             var statusTranslations = {
-                'Pending payment': 'Pendiente de pago',
-                'Processing': 'Procesando',
-                'Confirmed': 'Confirmado',
-                'Cancelled': 'Cancelado',
-                'Completed': 'Completado',
-                'On Hold': 'En espera',
-                'Rescheduled': 'Reprogramado',
-                'No Show': 'No asistió'
+                'Completed': 'Asistió',
+                'No Show': 'No asistió',
+                'Cancelled': 'Canceló'
             };
 
             // Set status badge
             var statusColors = {
-                'Pending payment': '#f39c12',
-                'Processing': '#3498db',
-                'Confirmed': '#2ecc71',
-                'Cancelled': '#ff0000',
-                'Completed': '#008000',
-                'On Hold': '#95a5a6',
-                'Rescheduled': '#f1c40f',
-                'No Show': '#e67e22',
+                'Completed': '#198754',
+                'No Show': '#fd7e14',
+                'Cancelled': '#dc3545',
             };
 
             var badgeColor = statusColors[status] || '#7f8c8d';

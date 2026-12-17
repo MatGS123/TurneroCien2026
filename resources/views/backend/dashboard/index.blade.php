@@ -90,13 +90,9 @@
                         <div class="form-group">
                             <label><strong>Cambiar estado:</strong></label>
                             <select name="status" class="form-control" id="modalStatusSelect">
-                                <option value="Pending payment">Pendiente de pago</option>
-                                <option value="Processing">En proceso</option>
-                                <option value="Confirmed">Confirmado</option>
-                                <option value="Cancelled">Cancelado</option>
-                                <option value="Completed">Completado</option>
-                                <option value="On Hold">En espera</option>
-                                <option value="No Show">No mostrar</option>
+                                <option value="Completed">Asistió</option>
+                                <option value="No Show">No asistió</option>
+                                <option value="Cancelled">Canceló</option>
                             </select>
                         </div>
                     </div>
@@ -377,23 +373,23 @@
     $('#modalOvertimeRow').toggle(!!calEvent.is_overtime);
 
     // Get the status from the calendar event
-    var status = calEvent.status || 'Pending payment';
+    var status = calEvent.status || 'Completed';
     $('#modalStatusSelect').val(status);
 
     // Set status badge
     var statusColors = {
-        'Pending payment': '#f39c12',
-        'Processing': '#3498db',
-        'Confirmed': '#2ecc71',
-        'Cancelled': '#ff0000',
-        'Completed': '#008000',
-        'On Hold': '#95a5a6',
-        'No Show': '#e67e22',
+        'Completed': '#198754',
+        'No Show': '#fd7e14',
+        'Cancelled': '#dc3545',
     };
 
     var badgeColor = statusColors[status] || '#7f8c8d';
     $('#modalStatusBadge').html(
-        `<span class="badge px-2 py-1" style="background-color: ${badgeColor}; color: white;">${status}</span>`
+        `<span class="badge px-2 py-1" style="background-color: ${badgeColor}; color: white;">${{
+            'Completed': 'Asistió',
+            'No Show': 'No asistió',
+            'Cancelled': 'Canceló'
+        }[status] || status}</span>`
     );
 
     $('#appointmentModal').modal('show');

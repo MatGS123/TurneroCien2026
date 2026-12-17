@@ -1078,7 +1078,7 @@ $(document).ready(function() {
                       booking_date: bookingState.selectedDate,
                       booking_time: bookingState.selectedTime.start || bookingState.selectedTime,
                       sobreturno: bookingState.isOvertime ? 1 : 0,
-                      status: 'Pending payment',
+                      status: 'Completed',
                       _token: csrfToken // Include CSRF token in payload
         };
 

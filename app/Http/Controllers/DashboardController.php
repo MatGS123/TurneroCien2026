@@ -157,14 +157,9 @@ class DashboardController extends Controller
     private function getStatusColor($status)
     {
         $colors = [
-            'Pending payment' => '#f39c12',
-            'Processing' => '#3498db',
-            'Confirmed' => '#2ecc71',
-            'Cancelled' => '#ff0000',
-            'Completed' => '#008000',
-            'On Hold' => '#95a5a6',
-            'Rescheduled' => '#f1c40f',
-            'No Show' => '#e67e22',
+            'Completed' => '#198754',
+            'No Show' => '#fd7e14',
+            'Cancelled' => '#dc3545',
         ];
 
         return $colors[$status] ?? '#7f8c8d';
@@ -176,7 +171,7 @@ class DashboardController extends Controller
     {
         $request->validate([
             'appointment_id' => 'required|exists:appointments,id',
-            'status' => 'required|in:Pending payment,Processing,Confirmed,Cancelled,Completed,On Hold,No Show'
+            'status' => 'required|in:Completed,No Show,Cancelled'
         ]);
 
         $appointment = Appointment::findOrFail($request->appointment_id);

@@ -78,14 +78,9 @@
                             <div class="form-group ">
                                 <label><strong>Estado:</strong></label>
                                 <select name="status" class="form-control" id="modalStatusSelect">
-                                    <option value="Pending payment">Pendient de pago</option>
-                                    <option value="Processing">En proceso</option>
-                                    <option value="Confirmed">Confirmado</option>
-                                    <option value="Cancelled">Cancelado</option>
-                                    <option value="Completed">Completado</option>
-                                    <option value="On Hold">En espera</option>
-                                    {{-- <option value="Rescheduled">Rescheduled</option> --}}
-                                    <option value="No Show">No mostrar</option>
+                                    <option value="Completed">Asistió</option>
+                                    <option value="No Show">No asistió</option>
+                                    <option value="Cancelled">Canceló</option>
                                 </select>
                             </div>
                         </div>
@@ -818,14 +813,9 @@ if ($usingOldInput) {
                                                                         <td>
                                                                             @php
                                                                                 $statusColors = [
-                                                                                    'Pending payment' => '#f39c12',
-                                                                                    'Processing' => '#3498db',
-                                                                                    'Confirmed' => '#2ecc71',
-                                                                                    'Cancelled' => '#ff0000',
-                                                                                    'Completed' => '#008000',
-                                                                                    'On Hold' => '#95a5a6',
-                                                                                    'Rescheduled' => '#f1c40f',
-                                                                                    'No Show' => '#e67e22',
+                                                                                    'Completed' => '#198754',
+                                                                                    'No Show' => '#fd7e14',
+                                                                                    'Cancelled' => '#dc3545',
                                                                                 ];
                                                                             @endphp
                                                                             @php
@@ -835,7 +825,7 @@ if ($usingOldInput) {
                                                                             @endphp
                                                                             <span class="badge px-2 py-1"
                                                                                 style="background-color: {{ $color }}; color: white;">
-                                                                                {{ ['Pending payment'=>'Pendiente de pago','Processing'=>'En proceso','Confirmed'=>'Confirmado','Cancelled'=>'Cancelado','Completed'=>'Atendido','On Hold'=>'En espera','Rescheduled'=>'Reprogramado','No Show'=>'No asistió'][$status] ?? $status }}
+                                                                                {{ ['Completed'=>'Asistió','No Show'=>'No asistió','Cancelled'=>'Canceló'][$status] ?? $status }}
                                                                             </span>
                                                                         </td>
 
@@ -906,14 +896,9 @@ if ($usingOldInput) {
                                                                         <td>
                                                                             @php
                                                                                 $statusColors = [
-                                                                                    'Pending payment' => '#f39c12',
-                                                                                    'Processing' => '#3498db',
-                                                                                    'Confirmed' => '#2ecc71',
-                                                                                    'Cancelled' => '#ff0000',
-                                                                                    'Completed' => '#008000',
-                                                                                    'On Hold' => '#95a5a6',
-                                                                                    'Rescheduled' => '#f1c40f',
-                                                                                    'No Show' => '#e67e22',
+                                                                                    'Completed' => '#198754',
+                                                                                    'No Show' => '#fd7e14',
+                                                                                    'Cancelled' => '#dc3545',
                                                                                 ];
                                                                             @endphp
                                                                             @php
@@ -923,7 +908,7 @@ if ($usingOldInput) {
                                                                             @endphp
                                                                             <span class="badge px-2 py-1"
                                                                                 style="background-color: {{ $color }}; color: white;">
-                                                                                {{ ['Pending payment'=>'Pendiente de pago','Processing'=>'En proceso','Confirmed'=>'Confirmado','Cancelled'=>'Cancelado','Completed'=>'Atendido','On Hold'=>'En espera','Rescheduled'=>'Reprogramado','No Show'=>'No asistió'][$status] ?? $status }}
+                                                                                {{ ['Completed'=>'Asistió','No Show'=>'No asistió','Cancelled'=>'Canceló'][$status] ?? $status }}
                                                                             </span>
                                                                         </td>
                                                                         <td>
@@ -1189,20 +1174,20 @@ if ($usingOldInput) {
 
             // Set colored status badge
             var statusColors = {
-                'Pending payment': '#f39c12',
-                'Processing': '#3498db',
-                'Confirmed': '#2ecc71',
-                'Cancelled': '#ff0000',
-                'Completed': '#008000',
-                'On Hold': '#95a5a6',
-                'Rescheduled': '#f1c40f',
-                'No Show': '#e67e22',
+                'Completed': '#198754',
+                'No Show': '#fd7e14',
+                'Cancelled': '#dc3545',
             };
 
             var badgeColor = statusColors[status] || '#7f8c8d';
+            var statusText = {
+                'Completed': 'Asistió',
+                'No Show': 'No asistió',
+                'Cancelled': 'Canceló'
+            }[status] || status;
 
             $('#modalStatusBadgeforEmployee').html(
-                `<span class="badge px-2 py-1" style="background-color: ${badgeColor}; color: white;">${status}</span>`
+                `<span class="badge px-2 py-1" style="background-color: ${badgeColor}; color: white;">${statusText}</span>`
             );
         });
     </script>
@@ -1210,20 +1195,20 @@ if ($usingOldInput) {
     {{-- user booking data --}}
     <script>
         const statusColors = {
-            'Pending payment': '#f39c12',
-            'Processing': '#3498db',
-            'Confirmed': '#2ecc71',
-            'Cancelled': '#ff0000',
-            'Completed': '#008000',
-            'On Hold': '#95a5a6',
-            'Rescheduled': '#f1c40f',
-            'No Show': '#e67e22',
+            'Completed': '#198754',
+            'No Show': '#fd7e14',
+            'Cancelled': '#dc3545',
         };
 
         $(document).on('click', '.view-booking-btn', function() {
             var button = $(this);
             var status = button.data('status');
             var badgeColor = statusColors[status] || '#7f8c8d';
+            var statusText = {
+                'Completed': 'Asistió',
+                'No Show': 'No asistió',
+                'Cancelled': 'Canceló'
+            }[status] || status;
 
             $('#modalUserName').text(button.data('name'));
             $('#modalService').text(button.data('service'));
@@ -1235,7 +1220,7 @@ if ($usingOldInput) {
 
             // Show colored badge
             $('#modalStatusBadge').html(
-                `<span class="badge px-2 py-1" style="background-color: ${badgeColor}; color: white;">${status}</span>`
+                `<span class="badge px-2 py-1" style="background-color: ${badgeColor}; color: white;">${statusText}</span>`
             );
         });
     </script>
